@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จัดการคีย์ พี่หาญ49</title>
+<style>
+:root{
+  --bg:#f4f6f5; --card:#ffffff; --card2:#eef2f0; --line:#d6ddd9; --text:#13201a; --text2:#4a5a52; --muted:#76857d;
+  --accent:#0f9d58; --accent-ink:#ffffff; --warn:#b26a00; --bad:#c62828; --ok-bg:#e3f5ea; --bad-bg:#fdeaea; --warn-bg:#fff2dc;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1411; --card:#17201b; --card2:#202b25; --line:#2c3a32; --text:#e8f1ec; --text2:#a9b9b0; --muted:#7d8d84;
+    --accent:#3ddc84; --accent-ink:#08140d; --warn:#ffb74d; --bad:#ff6b6b; --ok-bg:#16301f; --bad-bg:#341a1a; --warn-bg:#33270f;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1411; --card:#17201b; --card2:#202b25; --line:#2c3a32; --text:#e8f1ec; --text2:#a9b9b0; --muted:#7d8d84;
+  --accent:#3ddc84; --accent-ink:#08140d; --warn:#ffb74d; --bad:#ff6b6b; --ok-bg:#16301f; --bad-bg:#341a1a; --warn-bg:#33270f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Thai","Segoe UI",sans-serif;font-size:16px;line-height:1.45;overflow-x:hidden}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+h1{font-size:20px;margin:0}
+.sub{color:var(--text2);font-size:13px}
+.spacer{flex:1}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;-webkit-overflow-scrolling:touch}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text2);border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+.tab.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 8px}
+label{display:block;font-size:13px;color:var(--text2);margin:10px 0 4px}
+input,select,textarea{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;font-family:inherit}
+textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.row{display:flex;gap:8px;align-items:stretch}
+.row>*{min-width:0}
+.btn{border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:600;cursor:pointer;background:var(--card2);color:var(--text);font-family:inherit}
+.btn.pri{background:var(--accent);color:var(--accent-ink)}
+.btn.bad{background:var(--bad-bg);color:var(--bad)}
+.btn.warn{background:var(--warn-bg);color:var(--warn)}
+.btn:disabled{opacity:.5}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+.note{font-size:13px;color:var(--text2);margin-top:8px}
+.msg{border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+.msg.ok{background:var(--ok-bg);color:var(--accent)}
+.msg.err{background:var(--bad-bg);color:var(--bad)}
+.key{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;font-weight:700;letter-spacing:.5px;word-break:break-all}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--card)}
+.item .top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.b-ready{background:var(--card2);color:var(--text2)}
+.b-active{background:var(--ok-bg);color:var(--accent)}
+.b-off{background:var(--bad-bg);color:var(--bad)}
+.b-exp{background:var(--warn-bg);color:var(--warn)}
+.meta{font-size:12px;color:var(--muted);margin-top:4px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.actions .btn{padding:8px 12px;font-size:13px}
+.hidden{display:none!important}
+pre{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0}
+ol{padding-left:20px;margin:8px 0}
+li{margin:6px 0;font-size:14px}
+.sm{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">49</div>
+    <div>
+      <h1>จัดการคีย์ พี่หาญ49</h1>
+      <div class="sub" id="who">ยังไม่ได้เข้าสู่ระบบ</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" id="btnOut" style="display:none">ออก</button>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab" data-tab="create">① สร้างคีย์</button>
+    <button class="tab" data-tab="time">② ตั้งเวลาคีย์</button>
+    <button class="tab" data-tab="stop">③ บังคับหยุดคีย์</button>
+    <button class="tab" data-tab="setup">⚙ ตั้งค่า / คู่มือ</button>
+  </nav>
+
+  <!-- 1 create -->
+  <section id="p-create" class="hidden">
+    <div class="card">
+      <h2>สร้างคีย์ใหม่</h2>
+      <label for="cLabel">ชื่อ/หมายเหตุ (เช่น ชื่อผู้เล่น)</label>
+      <input id="cLabel" placeholder="ไม่ใส่ก็ได้" maxlength="60">
+      <label>เวลาใช้งานของคีย์ (เริ่มนับตอนผู้เล่นใส่คีย์ครั้งแรก)</label>
+      <div class="row">
+        <input id="cNum" type="number" inputmode="numeric" min="1" value="1" style="flex:1">
+        <select id="cUnit" style="flex:1">
+          <option value="60">นาที</option>
+          <option value="3600" selected>ชั่วโมง</option>
+          <option value="86400">วัน</option>
+        </select>
+      </div>
+      <div class="chips" id="cChips"></div>
+      <label for="cQty">จำนวนคีย์ที่ต้องการ</label>
+      <input id="cQty" type="number" inputmode="numeric" min="1" max="50" value="1">
+      <div class="row" style="margin-top:12px"><button class="btn pri" id="btnCreate" style="flex:1">สร้างคีย์</button></div>
+      <div id="cMsg"></div>
+    </div>
+    <div id="cOut"></div>
+  </section>
+
+  <!-- 2 time -->
+  <section id="p-time" class="hidden">
+    <div class="card">
+      <h2>ตั้งเวลาคีย์</h2>
+      <div class="note">ตั้งเวลารวมของคีย์ใหม่ หรือเพิ่ม/ลดเวลาให้คีย์ที่กำลังใช้อยู่ (แอปของผู้เล่นจะรับค่าใหม่ภายใน ~30 วินาที)</div>
+      <input id="tFind" placeholder="ค้นหาชื่อ/คีย์" style="margin-top:10px">
+    </div>
+    <div id="tList"></div>
+  </section>
+
+  <!-- 3 stop -->
+  <section id="p-stop" class="hidden">
+    <div class="card">
+      <h2>บังคับหยุดคีย์</h2>
+      <div class="note">หยุดแล้วแอปของผู้เล่นจะหยุดแมปและปิดโอเวอร์เลย์ภายใน ~30 วินาที (ถ้าเครื่องผู้เล่นต่อเน็ตอยู่)</div>
+      <input id="sFind" placeholder="ค้นหาชื่อ/คีย์" style="margin-top:10px">
+      <div class="row" style="margin-top:10px"><button class="btn bad" id="btnStopAll" style="flex:1">⛔ หยุดทุกคีย์ที่ใช้งานอยู่ตอนนี้</button></div>
+    </div>
+    <div id="sList"></div>
+  </section>
+
+  <!-- setup -->
+  <section id="p-setup" class="hidden">
+    <div class="card">
+      <h2>เชื่อมต่อ Firebase ของคุณ</h2>
+      <label for="fUrl">ที่อยู่ Realtime Database</label>
+      <input id="fUrl" placeholder="https://xxxx-default-rtdb.firebaseio.com" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="fKey">Web API Key</label>
+      <input id="fKey" placeholder="AIza..." autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="fMail">อีเมลผู้ดูแล (ที่เพิ่มไว้ใน Authentication)</label>
+      <input id="fMail" type="email" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="fPass">รหัสผ่านผู้ดูแล</label>
+      <input id="fPass" type="password" autocomplete="current-password">
+      <div class="row" style="margin-top:12px">
+        <button class="btn pri" id="btnLogin" style="flex:1">บันทึกและเข้าสู่ระบบ</button>
+      </div>
+      <div id="fMsg"></div>
+      <div class="note">ที่อยู่/คีย์/อีเมลถูกจำไว้ในเบราว์เซอร์นี้เท่านั้น รหัสผ่านไม่ถูกเก็บ</div>
+    </div>
+
+    <div class="card">
+      <h2>วิธีตั้งค่า (ทำครั้งเดียว)</h2>
+      <ol>
+        <li>เปิด <b>console.firebase.google.com</b> → Add project → ตั้งชื่อ (ปิด Google Analytics ได้)</li>
+        <li>เมนู <b>Build → Realtime Database → Create Database</b> เลือกที่ตั้ง (เช่น Singapore) เลือก <b>Locked mode</b> แล้วคัดลอก “ที่อยู่ฐานข้อมูล” (ขึ้นต้น https://) มาใส่ช่องด้านบน</li>
+        <li>เมนู <b>Build → Authentication → Get started → Sign-in method → Email/Password → Enable</b></li>
+        <li>แท็บ <b>Users → Add user</b> ใส่อีเมล+รหัสผ่านของคุณเอง (นี่คือบัญชีผู้ดูแลเว็บนี้ — ใส่อีเมลเดียวกันในช่องด้านบน)</li>
+        <li>กลับไป Realtime Database → แท็บ <b>Rules</b> → ลบของเดิมทั้งหมด วางกฎด้านล่าง → <b>Publish</b></li>
+        <li>รูปเฟือง → <b>Project settings → General</b> → คัดลอก <b>Web API Key</b> มาใส่ช่องด้านบน</li>
+        <li>กด “บันทึกและเข้าสู่ระบบ” แล้วใส่ที่อยู่ฐานข้อมูลเดียวกันในแอป (เมนูค่ากำหนด → เซิร์ฟเวอร์คีย์)</li>
+      </ol>
+      <label>กฎความปลอดภัย (Rules) — อีเมลถูกใส่ให้ตามช่องด้านบน</label>
+      <pre id="rulesBox"></pre>
+      <div class="row"><button class="btn" id="btnCopyRules" style="flex:1">คัดลอกกฎ</button></div>
+      <div class="note">กฎนี้ทำให้: ผู้เล่นอ่านได้เฉพาะคีย์ที่ตัวเองรู้ (ไม่มีใครดูรายการคีย์ทั้งหมดได้), เริ่มนับเวลา/ผูกเครื่องได้ครั้งเดียว, ส่วนการสร้าง ตั้งเวลา หยุด ลบ ทำได้เฉพาะอีเมลผู้ดูแลของคุณ</div>
+    </div>
+  </section>
+  <div class="sm" style="text-align:center;margin:18px 0">คีย์ในฐานข้อมูลเก็บเป็นค่าแฮช SHA-256 เป็นชื่อโหนด · แอปตรวจกับเซิร์ฟเวอร์ทุก ~30 วินาที</div>
+</div>
+
+<script>
+"use strict";
+/* ---------- tiny helpers ---------- */
+const $ = (id) => document.getElementById(id);
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function lsGet(k){ try { return localStorage.getItem(k) || ""; } catch(e){ return ""; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+function ssGet(k){ try { return sessionStorage.getItem(k) || ""; } catch(e){ return ""; } }
+function ssSet(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} }
+function ssDel(k){ try { sessionStorage.removeItem(k); } catch(e){} }
+
+/* ---------- SHA-256 (WebCrypto with pure-JS fallback) ---------- */
+function sha256Fallback(str){
+  const msg = unescape(encodeURIComponent(str));
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const l = msg.length, bytes = [];
+  for (let i = 0; i < l; i++) bytes.push(msg.charCodeAt(i));
+  bytes.push(0x80);
+  while ((bytes.length % 64) !== 56) bytes.push(0);
+  const bitLenHi = Math.floor(l * 8 / 0x100000000), bitLenLo = (l * 8) >>> 0;
+  for (let i = 3; i >= 0; i--) bytes.push((bitLenHi >>> (i * 8)) & 255);
+  for (let i = 3; i >= 0; i--) bytes.push((bitLenLo >>> (i * 8)) & 255);
+  const rotr = (x,n) => (x >>> n) | (x << (32 - n));
+  for (let off = 0; off < bytes.length; off += 64){
+    const w = new Array(64);
+    for (let i = 0; i < 16; i++) w[i] = (bytes[off+4*i] << 24) | (bytes[off+4*i+1] << 16) | (bytes[off+4*i+2] << 8) | bytes[off+4*i+3];
+    for (let i = 16; i < 64; i++){
+      const s0 = rotr(w[i-15],7) ^ rotr(w[i-15],18) ^ (w[i-15] >>> 3);
+      const s1 = rotr(w[i-2],17) ^ rotr(w[i-2],19) ^ (w[i-2] >>> 10);
+      w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+    }
+    let [a,b,c,d,e,f,g,h] = H;
+    for (let i = 0; i < 64; i++){
+      const S1 = rotr(e,6) ^ rotr(e,11) ^ rotr(e,25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+      const S0 = rotr(a,2) ^ rotr(a,13) ^ rotr(a,22);
+      const mj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + mj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H = [(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];
+  }
+  return H.map(x => ("00000000" + (x >>> 0).toString(16)).slice(-8)).join("");
+}
+async function sha256(str){
+  try {
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join("");
+    }
+  } catch(e){}
+  return sha256Fallback(str);
+}
+function normKey(k){ return String(k).toUpperCase().replace(/[^A-Z0-9]/g,""); }
+
+/* ---------- key generation ---------- */
+const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32 chars, no 0/O/1/I
+function genKey(){
+  const a = new Uint8Array(16);
+  (window.crypto || window.msCrypto).getRandomValues(a);
+  let s = "";
+  for (let i = 0; i < 16; i++){ s += ALPHA[a[i] & 31]; if (i % 4 === 3 && i < 15) s += "-"; }
+  return s;
+}
+
+/* ---------- config / auth ---------- */
+const cfg = { url: lsGet("p49_url"), apiKey: lsGet("p49_api"), mail: lsGet("p49_mail") };
+let idToken = "", tokenExp = 0, refreshToken = ssGet("p49_rt"), offset = 0, keys = {}, timer = null;
+
+function cleanUrl(u){ u = String(u).trim(); while (u.endsWith("/")) u = u.slice(0,-1); return u.replace(/\.json$/,""); }
+function urlOk(u){ return /^https:\/\/[A-Za-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(cleanUrl(u)); }
+
+async function signIn(pass){
+  const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(cfg.apiKey), {
+    method: "POST", headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({email: cfg.mail, password: pass, returnSecureToken: true})
+  });
+  const j = await r.json();
+  if (!r.ok) {
+    const m = (j.error && j.error.message) || "";
+    if (/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(m)) throw new Error("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+    if (/API key/i.test(m) || /API_KEY/.test(m)) throw new Error("Web API Key ไม่ถูกต้อง");
+    if (/TOO_MANY/.test(m)) throw new Error("ลองผิดหลายครั้ง รอสักครู่");
+    throw new Error("เข้าสู่ระบบไม่สำเร็จ: " + m);
+  }
+  idToken = j.idToken; refreshToken = j.refreshToken; tokenExp = Date.now() + (parseInt(j.expiresIn,10) - 120) * 1000;
+  ssSet("p49_rt", refreshToken);
+}
+async function refreshIdToken(){
+  if (!refreshToken) throw new Error("ต้องเข้าสู่ระบบใหม่");
+  const r = await fetch("https://securetoken.googleapis.com/v1/token?key=" + encodeURIComponent(cfg.apiKey), {
+    method: "POST", headers: {"Content-Type":"application/x-www-form-urlencoded"},
+    body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(refreshToken)
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error("ต้องเข้าสู่ระบบใหม่");
+  idToken = j.id_token; refreshToken = j.refresh_token || refreshToken; tokenExp = Date.now() + (parseInt(j.expires_in,10) - 120) * 1000;
+  ssSet("p49_rt", refreshToken);
+}
+async function dbReq(path, method, body){
+  if (!idToken || Date.now() > tokenExp) await refreshIdToken();
+  const r = await fetch(cleanUrl(cfg.url) + path + ".json?auth=" + encodeURIComponent(idToken), {
+    method: method || "GET",
+    headers: body === undefined ? undefined : {"Content-Type":"application/json"},
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  if (!r.ok) {
+    if (r.status === 401 || r.status === 403) throw new Error("ไม่มีสิทธิ์ — ตรวจว่าวางกฎ (Rules) แล้วและอีเมลตรงกัน");
+    throw new Error("เซิร์ฟเวอร์ตอบ " + r.status);
+  }
+  return r.json();
+}
+async function syncClock(){
+  try {
+    const t = await dbReq("/ping", "PUT", {".sv":"timestamp"});
+    if (typeof t === "number") offset = t - Date.now();
+  } catch(e){}
+}
+const nowMs = () => Date.now() + offset;
+
+/* ---------- formatting ---------- */
+function fmtDur(sec){
+  sec = Math.max(0, Math.round(sec));
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  const p = [];
+  if (d) p.push(d + " วัน");
+  if (h) p.push(h + " ชม.");
+  if (m) p.push(m + " นาที");
+  if (!p.length || (!d && !h && !m)) p.push(s + " วิ");
+  return p.join(" ");
+}
+function fmtClock(ms){
+  let s = Math.max(0, Math.floor(ms / 1000));
+  const d = Math.floor(s / 86400); s %= 86400;
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  const hms = [h,m,x].map(n => String(n).padStart(2,"0")).join(":");
+  return d ? d + "d " + hms : hms;
+}
+function ago(ms){
+  const s = Math.max(0, Math.floor((nowMs() - ms) / 1000));
+  if (s < 60) return s + " วิ ก่อน";
+  if (s < 3600) return Math.floor(s/60) + " นาทีก่อน";
+  if (s < 86400) return Math.floor(s/3600) + " ชม. ก่อน";
+  return Math.floor(s/86400) + " วันก่อน";
+}
+function statusOf(k){
+  if (k.stopped) return {cls:"b-off", text:"⛔ ถูกหยุด", left:null};
+  if (!k.activatedAt) return {cls:"b-ready", text:"ยังไม่ได้ใช้", left:null};
+  const left = k.activatedAt + k.durationSec * 1000 - nowMs();
+  if (left <= 0) return {cls:"b-exp", text:"หมดเวลา", left:0};
+  return {cls:"b-active", text:"ใช้งานอยู่ · เหลือ " + fmtClock(left), left};
+}
+
+/* ---------- UI plumbing ---------- */
+const TABS = ["create","time","stop","setup"];
+let curTab = "setup";
+function showTab(t){
+  curTab = t;
+  for (const n of TABS){ $("p-" + n).classList.toggle("hidden", n !== t); }
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  render();
+}
+function say(id, text, ok){ $(id).innerHTML = text ? '<div class="msg ' + (ok ? "ok" : "err") + '">' + esc(text) + "</div>" : ""; }
+function loggedIn(){ return !!idToken; }
+function needLogin(){ if (!loggedIn()){ showTab("setup"); return true; } return false; }
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch(_){}
+    document.body.removeChild(ta); return ok;
+  }
+}
+
+function rulesText(){
+  const mail = (cfg.mail || "admin@example.com").replace(/'/g, "");
+  const A = "auth != null && auth.token.email == '" + mail + "'";
+  const E = "data.parent().child('durationSec').exists()";
+  return JSON.stringify({rules:{
+    ".read": false, ".write": false,
+    "ping": {".read": A, ".write": A},
+    "keys": {
+      ".read": A,
+      "$h": {
+        ".read": true,
+        ".write": A,
+        "activatedAt": {".write": "!data.exists() && newData.val() == now && " + E},
+        "deviceId": {".write": "!data.exists() && newData.isString() && newData.val().length <= 64 && " + E},
+        "lastSeen": {".write": "newData.val() == now && " + E}
+      }
+    }
+  }}, null, 2);
+}
+
+/* ---------- data ---------- */
+async function loadKeys(){
+  const j = await dbReq("/keys", "GET");
+  keys = j || {};
+}
+function sortedList(filter){
+  const f = normKey(filter || ""), fl = (filter || "").toLowerCase();
+  return Object.entries(keys).map(([h,k]) => ({h, ...k}))
+    .filter(k => !filter || (k.key && normKey(k.key).includes(f) && f) || String(k.label || "").toLowerCase().includes(fl))
+    .sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+/* ---------- renderers ---------- */
+function itemHead(k, st){
+  return '<div class="top"><div><div class="key">' + esc(k.key || "(ไม่มีข้อความคีย์)") + '</div>' +
+    (k.label ? '<div class="sub">' + esc(k.label) + '</div>' : '') + '</div>' +
+    '<span class="badge ' + st.cls + '">' + esc(st.text) + '</span></div>' +
+    '<div class="meta">เวลารวม ' + esc(fmtDur(k.durationSec || 0)) +
+    (k.deviceId ? ' · เครื่อง …' + esc(String(k.deviceId).slice(-6)) : '') +
+    (k.lastSeen ? ' · ออนไลน์ล่าสุด ' + esc(ago(k.lastSeen)) : '') + '</div>';
+}
+function renderTime(){
+  const list = sortedList($("tFind").value);
+  if (!list.length){ $("tList").innerHTML = '<div class="card note">ยังไม่มีคีย์ — ไปแท็บ ① สร้างคีย์</div>'; return; }
+  $("tList").innerHTML = list.map(k => {
+    const st = statusOf(k);
+    return '<div class="item" data-h="' + esc(k.h) + '">' + itemHead(k, st) +
+      '<div class="row" style="margin-top:10px"><input type="number" inputmode="numeric" min="1" value="1" class="tn" style="flex:1">' +
+      '<select class="tu" style="flex:1"><option value="60">นาที</option><option value="3600" selected>ชั่วโมง</option><option value="86400">วัน</option></select></div>' +
+      '<div class="actions"><button class="btn pri" data-act="set">ตั้งเป็นเวลารวมนี้</button><button class="btn" data-act="add">+ เพิ่ม</button><button class="btn" data-act="sub">− ลด</button></div></div>';
+  }).join("");
+}
+function renderStop(){
+  const list = sortedList($("sFind").value);
+  if (!list.length){ $("sList").innerHTML = '<div class="card note">ยังไม่มีคีย์</div>'; return; }
+  $("sList").innerHTML = list.map(k => {
+    const st = statusOf(k);
+    return '<div class="item" data-h="' + esc(k.h) + '">' + itemHead(k, st) + '<div class="actions">' +
+      (k.stopped ? '<button class="btn pri" data-act="resume">▶ เปิดใช้ต่อ</button>' : '<button class="btn bad" data-act="stop">⛔ หยุดคีย์ทันที</button>') +
+      '<button class="btn warn" data-act="reset">รีเซ็ต (ล้างเครื่อง/เริ่มนับใหม่)</button>' +
+      '<button class="btn" data-act="del">🗑 ลบคีย์</button></div></div>';
+  }).join("");
+}
+function render(){
+  if (curTab === "time") renderTime();
+  if (curTab === "stop") renderStop();
+  if (curTab === "setup") $("rulesBox").textContent = rulesText();
+  $("who").textContent = loggedIn() ? "เข้าสู่ระบบแล้ว: " + cfg.mail : "ยังไม่ได้เข้าสู่ระบบ";
+  $("btnOut").style.display = loggedIn() ? "" : "none";
+}
+function liveTick(){
+  // update only the badges so inputs the admin is typing in are not wiped
+  document.querySelectorAll(".item[data-h]").forEach(el => {
+    const k = keys[el.dataset.h]; if (!k) return;
+    const st = statusOf(k), b = el.querySelector(".badge");
+    if (b){ b.className = "badge " + st.cls; b.textContent = st.text; }
+  });
+}
+async function poll(){
+  if (!loggedIn()) return;
+  try {
+    await loadKeys();
+    if (curTab === "time" && document.activeElement && document.activeElement.closest("#tList")) liveTick(); else render();
+  } catch(e){}
+}
+
+/* ---------- actions ---------- */
+async function createKeys(){
+  if (needLogin()) return;
+  const num = parseFloat($("cNum").value), unit = parseInt($("cUnit").value,10), qty = parseInt($("cQty").value,10);
+  if (!(num > 0)) return say("cMsg","ใส่เวลาให้ถูกต้อง");
+  if (!(qty >= 1 && qty <= 50)) return say("cMsg","จำนวนคีย์ต้องอยู่ระหว่าง 1–50");
+  const dur = Math.round(num * unit);
+  if (dur < 10) return say("cMsg","เวลาต้องไม่น้อยกว่า 10 วินาที");
+  $("btnCreate").disabled = true; say("cMsg","");
+  const made = [];
+  try {
+    for (let i = 0; i < qty; i++){
+      const key = genKey(), h = await sha256(normKey(key));
+      await dbReq("/keys/" + h, "PUT", {key, label: $("cLabel").value.trim().slice(0,60), durationSec: dur, stopped: false, createdAt: {".sv":"timestamp"}});
+      made.push(key);
+    }
+    say("cMsg","สร้างแล้ว " + made.length + " คีย์ (เวลา " + fmtDur(dur) + " — เริ่มนับตอนผู้เล่นใส่คีย์ครั้งแรก)", true);
+  } catch(e){ say("cMsg", e.message); }
+  $("btnCreate").disabled = false;
+  if (made.length){
+    $("cOut").innerHTML = '<div class="card"><h2>คีย์ที่สร้าง</h2>' + made.map(k => '<div class="row" style="align-items:center;margin:6px 0"><div class="key" style="flex:1">' + esc(k) + '</div><button class="btn" data-copy="' + esc(k) + '">คัดลอก</button></div>').join("") +
+      '<div class="row" style="margin-top:8px"><button class="btn pri" id="btnCopyAll" style="flex:1" data-all="' + esc(made.join("\n")) + '">คัดลอกทั้งหมด</button></div></div>';
+  }
+  poll();
+}
+async function setDuration(h, newSec){
+  newSec = Math.round(newSec);
+  if (newSec < 10) { alert("เวลารวมต้องไม่น้อยกว่า 10 วินาที"); return; }
+  const k = keys[h];
+  if (k && k.activatedAt && k.activatedAt + newSec * 1000 <= nowMs() && !confirm("เวลาใหม่ทำให้คีย์หมดทันที ยืนยัน?")) return;
+  await dbReq("/keys/" + h + "/durationSec", "PUT", newSec);
+}
+async function onItemClick(ev){
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.copy){ const ok = await copyText(b.dataset.copy); b.textContent = ok ? "คัดลอกแล้ว" : "คัดลอกไม่ได้"; return; }
+  if (b.id === "btnCopyAll"){ const ok = await copyText(b.dataset.all); b.textContent = ok ? "คัดลอกแล้ว" : "คัดลอกไม่ได้"; return; }
+  const item = b.closest(".item"); if (!item || !b.dataset.act) return;
+  const h = item.dataset.h, k = keys[h]; if (!k) return;
+  try {
+    switch (b.dataset.act){
+      case "set": case "add": case "sub": {
+        const v = parseFloat(item.querySelector(".tn").value), u = parseInt(item.querySelector(".tu").value,10);
+        if (!(v > 0)) return alert("ใส่ตัวเลขเวลาให้ถูกต้อง");
+        const d = v * u, cur = k.durationSec || 0;
+        await setDuration(h, b.dataset.act === "set" ? d : b.dataset.act === "add" ? cur + d : cur - d);
+        break;
+      }
+      case "stop": await dbReq("/keys/" + h + "/stopped", "PUT", true); break;
+      case "resume": await dbReq("/keys/" + h + "/stopped", "PUT", false); break;
+      case "reset":
+        if (!confirm("รีเซ็ตคีย์นี้? จะล้างการผูกเครื่องและเริ่มนับเวลาใหม่ตอนใส่ครั้งหน้า (เวลารวมคงเดิม)")) return;
+        await dbReq("/keys/" + h + "/activatedAt", "DELETE");
+        await dbReq("/keys/" + h + "/deviceId", "DELETE");
+        await dbReq("/keys/" + h + "/lastSeen", "DELETE");
+        await dbReq("/keys/" + h + "/stopped", "PUT", false);
+        break;
+      case "del":
+        if (!confirm("ลบคีย์นี้ถาวร? แอปที่ใช้อยู่จะหยุดทำงาน")) return;
+        await dbReq("/keys/" + h, "DELETE"); break;
+    }
+    await loadKeys(); render();
+  } catch(e){ alert(e.message); }
+}
+async function stopAll(){
+  if (needLogin()) return;
+  const act = Object.entries(keys).filter(([h,k]) => !k.stopped && k.activatedAt && statusOf(k).left !== 0);
+  if (!act.length) return alert("ไม่มีคีย์ที่กำลังใช้งาน");
+  if (!confirm("หยุด " + act.length + " คีย์ที่ใช้งานอยู่ทันที?")) return;
+  try { for (const [h] of act) await dbReq("/keys/" + h + "/stopped", "PUT", true); await loadKeys(); render(); }
+  catch(e){ alert(e.message); }
+}
+
+async function doLogin(){
+  const url = cleanUrl($("fUrl").value), api = $("fKey").value.trim(), mail = $("fMail").value.trim(), pass = $("fPass").value;
+  if (!urlOk(url)) return say("fMsg","ที่อยู่ฐานข้อมูลไม่ถูกต้อง (ต้องขึ้นต้น https:// และลงท้าย firebaseio.com หรือ firebasedatabase.app)");
+  if (!api || !mail) return say("fMsg","กรอก Web API Key และอีเมลให้ครบ");
+  if (!pass) return say("fMsg","ใส่รหัสผ่านผู้ดูแล");
+  cfg.url = url; cfg.apiKey = api; cfg.mail = mail;
+  lsSet("p49_url", url); lsSet("p49_api", api); lsSet("p49_mail", mail);
+  $("btnLogin").disabled = true; say("fMsg","");
+  try {
+    await signIn(pass); $("fPass").value = "";
+    await syncClock(); await loadKeys();
+    say("fMsg","เข้าสู่ระบบแล้ว", true);
+    startTimers(); showTab("create");
+  } catch(e){ idToken = ""; say("fMsg", e.message); render(); }
+  $("btnLogin").disabled = false;
+}
+function logout(){ idToken = ""; refreshToken = ""; ssDel("p49_rt"); keys = {}; clearInterval(timer); timer = null; showTab("setup"); }
+function startTimers(){
+  clearInterval(timer);
+  let n = 0;
+  timer = setInterval(() => { n++; if (n % 10 === 0) poll(); else liveTick(); }, 1000);
+}
+
+/* ---------- init ---------- */
+(function init(){
+  $("fUrl").value = cfg.url; $("fKey").value = cfg.apiKey; $("fMail").value = cfg.mail;
+  $("fMail").addEventListener("input", () => { cfg.mail = $("fMail").value.trim(); $("rulesBox").textContent = rulesText(); });
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => { if (b.dataset.tab !== "setup" && needLogin()) return; showTab(b.dataset.tab); }));
+  [[10,60,"10 นาที"],[1,3600,"1 ชั่วโมง"],[3,3600,"3 ชั่วโมง"],[1,86400,"1 วัน"],[7,86400,"7 วัน"],[30,86400,"30 วัน"]].forEach(([n,u,t]) => {
+    const c = document.createElement("button"); c.className = "chip"; c.textContent = t;
+    c.addEventListener("click", () => { $("cNum").value = n; $("cUnit").value = String(u); });
+    $("cChips").appendChild(c);
+  });
+  $("btnCreate").addEventListener("click", createKeys);
+  $("btnLogin").addEventListener("click", doLogin);
+  $("btnOut").addEventListener("click", logout);
+  $("btnStopAll").addEventListener("click", stopAll);
+  $("btnCopyRules").addEventListener("click", async () => { const ok = await copyText(rulesText()); $("btnCopyRules").textContent = ok ? "คัดลอกแล้ว" : "คัดลอกไม่ได้"; });
+  $("tFind").addEventListener("input", renderTime);
+  $("sFind").addEventListener("input", renderStop);
+  ["p-create","p-time","p-stop"].forEach(id => $(id).addEventListener("click", onItemClick));
+  showTab("setup");
+  // resume a session in the same browser tab
+  if (cfg.url && cfg.apiKey && cfg.mail && refreshToken){
+    refreshIdToken().then(syncClock).then(loadKeys).then(() => { startTimers(); showTab("create"); }).catch(() => { idToken = ""; showTab("setup"); });
+  }
+})();
+</script>
+</body>
+</html>
